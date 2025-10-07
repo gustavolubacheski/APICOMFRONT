@@ -97,7 +97,7 @@ func usersPostHandler(w http.ResponseWriter, r *http.Request) {
 		Message string `json:"message"`
 		Status  int    `json:"status"`
 	}{
-		Message: "User created successfully",
+		Message: "Usuário criado com sucesso",
 		Status:  201,
 	})
 }
@@ -113,7 +113,7 @@ func usersGetByCPFHandler(w http.ResponseWriter, r *http.Request) {
 			Error  string `json:"error"`
 			Status int    `json:"status"`
 		}{
-			Error:  "User not found",
+			Error:  "Usuário não encontrado",
 			Status: http.StatusNotFound,
 		})
 		return
@@ -132,7 +132,7 @@ func usersDeleteByCPFHandler(w http.ResponseWriter, r *http.Request) {
 			Error  string `json:"error"`
 			Status int    `json:"status"`
 		}{
-			Error:  "Error deleting user",
+			Error:  "Erro ao deletar usuário",
 			Status: http.StatusInternalServerError,
 		})
 		return
@@ -151,7 +151,7 @@ func usersDeleteByCPFHandler(w http.ResponseWriter, r *http.Request) {
 		Message string `json:"message"`
 		Status  int    `json:"status"`
 	}{
-		Message: "User deleted successfully",
+		Message: "Usuário deletado com sucesso",
 		Status:  200,
 	})
 }
@@ -220,7 +220,7 @@ func usersUpdateByCPFHandler(w http.ResponseWriter, r *http.Request) {
 		Message string `json:"message"`
 		Status  int    `json:"status"`
 	}{
-		Message: "User updated successfully",
+		Message: "Usuário atualizado com sucesso",
 		Status:  http.StatusOK,
 	})
 }

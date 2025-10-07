@@ -32,6 +32,13 @@ const validationErrors = document.getElementById('validation-errors');
 const errorList = document.getElementById('error-list');
 const editValidationErrors = document.getElementById('edit-validation-errors');
 const editErrorList = document.getElementById('edit-error-list');
+// Pagination elements
+const paginationControls = document.getElementById('pagination-controls');
+// Pagination state
+let currentPage = 1;
+const usersPerPage = 10;
+let totalUsers = 0;
+let allUsers = [];
 let banksData = [];
 const loadBanks = async () => {
     try {
@@ -65,9 +72,7 @@ const getBankNameByCode = (code) => {
     return bank ? bank.name : code;
 };
 const formatCPF = (value) => {
-    // Remove all non-numeric characters
     const cleaned = value.replace(/\D/g, '');
-    // Apply CPF formatting
     if (cleaned.length <= 3) {
         return cleaned;
     }
@@ -81,7 +86,6 @@ const formatCPF = (value) => {
         return cleaned.replace(/(\d{3})(\d{3})(\d{3})(\d+)/, '$1.$2.$3-$4');
     }
     else {
-        // CNPJ formatting for numbers longer than 11 digits
         return cleaned.substring(0, 14).replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d+)/, '$1.$2.$3/$4-$5');
     }
 };
@@ -92,7 +96,6 @@ const applyCPFFormatting = (input) => {
         const oldValue = target.value;
         const newValue = formatCPF(target.value);
         target.value = newValue;
-        // Adjust cursor position after formatting
         const diff = newValue.length - oldValue.length;
         if (cursorPosition !== null) {
             target.setSelectionRange(cursorPosition + diff, cursorPosition + diff);
@@ -163,7 +166,6 @@ const findUserByCpf = async () => {
         resultDisplay.textContent = 'Por favor, digite um CPF.';
         return;
     }
-    // Disable search button during search
     searchButton.disabled = true;
     searchButton.innerHTML = 'Buscando...';
     try {
@@ -183,7 +185,6 @@ const findUserByCpf = async () => {
         openSearchResultsModal();
     }
     finally {
-        // Re-enable search button
         searchButton.disabled = false;
         searchButton.innerHTML = `
             <img src="../public/search.svg" alt="Buscar" style="width: 16px; height: 16px; margin-right: 5px;">
@@ -307,41 +308,104 @@ const refreshUsersModal = () => {
         fetchAllUsers();
     }
 };
-const fetchAllUsers = async () => {
+const fetchAllUsers = async (page = 1) => {
     if (!allUsersTableBody)
         return;
+    currentPage = page;
     allUsersTableBody.innerHTML = '<tr><td colspan="9">Carregando...</td></tr>';
     try {
         const response = await fetch(`${API_BASE_URL}/users`);
         if (!response.ok)
             throw new Error('Erro ao carregar usuários.');
         const users = await response.json();
-        allUsersTableBody.innerHTML = '';
-        if (users && users.length > 0) {
-            users.forEach(user => {
-                const row = allUsersTableBody.insertRow();
-                const bankFullName = `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco)}`;
-                const bankDisplayName = bankFullName.length > 20 ? `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco).substring(0, 15)}...` : bankFullName;
-                row.innerHTML = `
-                    <td>${user.id}</td>
-                    <td title="${user.name}">${user.name}</td>
-                    <td>${user.cpf_cnpj}</td>
-                    <td title="${user.email}">${user.email}</td>
-                    <td>${user.conta_bancaria.agencia}</td>
-                    <td>${user.conta_bancaria.conta}</td>
-                    <td title="${bankFullName}">${bankDisplayName}</td>
-                    <td title="${user.conta_bancaria.pix}">${user.conta_bancaria.pix}</td>
-                    <td>${new Date(user.created_at).toLocaleString()}</td>
-                `;
-            });
-        }
-        else {
-            allUsersTableBody.innerHTML = '<tr><td colspan="9">Nenhum usuário encontrado.</td></tr>';
-        }
+        allUsers = users;
+        totalUsers = users.length;
+        displayUsersPage();
+        createPaginationControls();
     }
     catch (error) {
         allUsersTableBody.innerHTML = `<tr><td colspan="9">${error}</td></tr>`;
+        if (paginationControls) {
+            paginationControls.innerHTML = '';
+        }
     }
+};
+const displayUsersPage = () => {
+    if (!allUsersTableBody)
+        return;
+    const startIndex = (currentPage - 1) * usersPerPage;
+    const endIndex = startIndex + usersPerPage;
+    const pageUsers = allUsers.slice(startIndex, endIndex);
+    allUsersTableBody.innerHTML = '';
+    if (pageUsers && pageUsers.length > 0) {
+        pageUsers.forEach(user => {
+            const row = allUsersTableBody.insertRow();
+            const bankFullName = `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco)}`;
+            const bankDisplayName = bankFullName.length > 20 ? `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco).substring(0, 15)}...` : bankFullName;
+            row.innerHTML = `
+                <td>${user.id}</td>
+                <td title="${user.name}">${user.name}</td>
+                <td>${user.cpf_cnpj}</td>
+                <td title="${user.email}">${user.email}</td>
+                <td>${user.conta_bancaria.agencia}</td>
+                <td>${user.conta_bancaria.conta}</td>
+                <td title="${bankFullName}">${bankDisplayName}</td>
+                <td title="${user.conta_bancaria.pix}">${user.conta_bancaria.pix}</td>
+                <td>${new Date(user.created_at).toLocaleString()}</td>
+            `;
+        });
+    }
+    else {
+        allUsersTableBody.innerHTML = '<tr><td colspan="9">Nenhum usuário encontrado.</td></tr>';
+    }
+};
+const createPaginationControls = () => {
+    if (!paginationControls)
+        return;
+    const totalPages = Math.ceil(totalUsers / usersPerPage);
+    if (totalPages <= 1) {
+        paginationControls.innerHTML = '';
+        return;
+    }
+    let paginationHTML = '<div class="pagination">';
+    // Previous button
+    if (currentPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage - 1})">‹ Anterior</button>`;
+    }
+    // Page numbers
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+    if (startPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(1)">1</button>`;
+        if (startPage > 2) {
+            paginationHTML += '<span class="pagination-ellipsis">...</span>';
+        }
+    }
+    for (let i = startPage; i <= endPage; i++) {
+        const activeClass = i === currentPage ? ' active' : '';
+        paginationHTML += `<button class="pagination-btn${activeClass}" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            paginationHTML += '<span class="pagination-ellipsis">...</span>';
+        }
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+    }
+    // Next button
+    if (currentPage < totalPages) {
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage + 1})">Próxima ›</button>`;
+    }
+    paginationHTML += '</div>';
+    // Add pagination info
+    const startItem = (currentPage - 1) * usersPerPage + 1;
+    const endItem = Math.min(currentPage * usersPerPage, totalUsers);
+    paginationHTML += `<div class="pagination-info">Mostrando ${startItem}-${endItem} de ${totalUsers} usuários</div>`;
+    paginationControls.innerHTML = paginationHTML;
+};
+const changePage = (page) => {
+    currentPage = page;
+    displayUsersPage();
+    createPaginationControls();
 };
 const handleCreateUser = async () => {
     clearValidationErrors();
@@ -432,6 +496,7 @@ const clearForm = () => {
 };
 const openAllUsersModal = () => {
     if (allUsersModal) {
+        currentPage = 1; // Reset to first page when opening modal
         allUsersModal.style.display = 'block';
         fetchAllUsers();
     }
@@ -444,9 +509,7 @@ const closeAllUsersModal = () => {
 const openEditModal = (cpf) => {
     if (!editUserModal)
         return;
-    // Close search results modal if it's open
     closeSearchResultsModal();
-    // Find user data and populate form
     const cpfToSearch = cpf || searchInput.value;
     if (!cpfToSearch)
         return;
@@ -479,15 +542,12 @@ userForm.addEventListener('submit', (e) => {
 });
 if (clearButton)
     clearButton.addEventListener('click', clearForm);
-// Modal event listeners
 document.addEventListener('DOMContentLoaded', () => {
     loadBanksIntoSelect();
-    // Add CPF formatting to both CPF inputs
     if (cpfCnpjInput)
         applyCPFFormatting(cpfCnpjInput);
     if (editCpfCnpjInput)
         applyCPFFormatting(editCpfCnpjInput);
-    // Add close modal functionality
     const closeButtons = document.querySelectorAll('.close');
     closeButtons.forEach(button => {
         button.addEventListener('click', () => {
@@ -496,7 +556,6 @@ document.addEventListener('DOMContentLoaded', () => {
             closeSearchResultsModal();
         });
     });
-    // Close modal when clicking outside
     window.addEventListener('click', (event) => {
         if (event.target === allUsersModal) {
             closeAllUsersModal();
@@ -508,24 +567,21 @@ document.addEventListener('DOMContentLoaded', () => {
             closeSearchResultsModal();
         }
     });
-    // Edit form submission
     if (editUserForm) {
         editUserForm.addEventListener('submit', (e) => {
             e.preventDefault();
             handleUpdateUser();
         });
     }
-    // Cancel edit button
     if (cancelEditBtn) {
         cancelEditBtn.addEventListener('click', closeEditModal);
     }
-    // Add "Ver Todos os Usuários" button functionality
     const verTodosBtn = document.getElementById('view-all-users-btn');
     if (verTodosBtn) {
         verTodosBtn.addEventListener('click', openAllUsersModal);
     }
 });
-// Global functions for onclick handlers
 window.openEditModal = openEditModal;
 window.confirmDeleteUser = confirmDeleteUser;
+window.changePage = changePage;
 //# sourceMappingURL=index.js.map

@@ -33,6 +33,13 @@ const errorList = document.getElementById('error-list') as HTMLUListElement;
 const editValidationErrors = document.getElementById('edit-validation-errors') as HTMLDivElement;
 const editErrorList = document.getElementById('edit-error-list') as HTMLUListElement;
 
+const paginationControls = document.getElementById('pagination-controls') as HTMLDivElement;
+
+let currentPage = 1;
+const usersPerPage = 10;
+let totalUsers = 0;
+let allUsers: User[] = [];
+
 interface ContaBancaria {
     agencia: string;
     conta: string;
@@ -342,40 +349,119 @@ const refreshUsersModal = () => {
     }
 };
 
-const fetchAllUsers = async () => {
+const fetchAllUsers = async (page: number = 1) => {
     if (!allUsersTableBody) return;
     
+    currentPage = page;
     allUsersTableBody.innerHTML = '<tr><td colspan="9">Carregando...</td></tr>';
+    
     try {
         const response = await fetch(`${API_BASE_URL}/users`);
         if (!response.ok) throw new Error('Erro ao carregar usuários.');
         const users: User[] = await response.json();
 
-        allUsersTableBody.innerHTML = '';
-        if (users && users.length > 0) {
-            users.forEach(user => {
-                const row = allUsersTableBody.insertRow();
-                const bankFullName = `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco)}`;
-                const bankDisplayName = bankFullName.length > 20 ? `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco).substring(0, 15)}...` : bankFullName;
-                
-                row.innerHTML = `
-                    <td>${user.id}</td>
-                    <td title="${user.name}">${user.name}</td>
-                    <td>${user.cpf_cnpj}</td>
-                    <td title="${user.email}">${user.email}</td>
-                    <td>${user.conta_bancaria.agencia}</td>
-                    <td>${user.conta_bancaria.conta}</td>
-                    <td title="${bankFullName}">${bankDisplayName}</td>
-                    <td title="${user.conta_bancaria.pix}">${user.conta_bancaria.pix}</td>
-                    <td>${new Date(user.created_at).toLocaleString()}</td>
-                `;
-            });
-        } else {
-            allUsersTableBody.innerHTML = '<tr><td colspan="9">Nenhum usuário encontrado.</td></tr>';
-        }
+        allUsers = users;
+        totalUsers = users.length;
+        
+        displayUsersPage();
+        createPaginationControls();
+        
     } catch (error) {
         allUsersTableBody.innerHTML = `<tr><td colspan="9">${error}</td></tr>`;
+        if (paginationControls) {
+            paginationControls.innerHTML = '';
+        }
     }
+};
+
+const displayUsersPage = () => {
+    if (!allUsersTableBody) return;
+    
+    const startIndex = (currentPage - 1) * usersPerPage;
+    const endIndex = startIndex + usersPerPage;
+    const pageUsers = allUsers.slice(startIndex, endIndex);
+
+    allUsersTableBody.innerHTML = '';
+    
+    if (pageUsers && pageUsers.length > 0) {
+        pageUsers.forEach(user => {
+            const row = allUsersTableBody.insertRow();
+            const bankFullName = `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco)}`;
+            const bankDisplayName = bankFullName.length > 20 ? `${user.conta_bancaria.banco} - ${getBankNameByCode(user.conta_bancaria.banco).substring(0, 15)}...` : bankFullName;
+            
+            row.innerHTML = `
+                <td>${user.id}</td>
+                <td title="${user.name}">${user.name}</td>
+                <td>${user.cpf_cnpj}</td>
+                <td title="${user.email}">${user.email}</td>
+                <td>${user.conta_bancaria.agencia}</td>
+                <td>${user.conta_bancaria.conta}</td>
+                <td title="${bankFullName}">${bankDisplayName}</td>
+                <td title="${user.conta_bancaria.pix}">${user.conta_bancaria.pix}</td>
+                <td>${new Date(user.created_at).toLocaleString()}</td>
+            `;
+        });
+    } else {
+        allUsersTableBody.innerHTML = '<tr><td colspan="9">Nenhum usuário encontrado.</td></tr>';
+    }
+};
+
+const createPaginationControls = () => {
+    if (!paginationControls) return;
+    
+    const totalPages = Math.ceil(totalUsers / usersPerPage);
+    
+    if (totalPages <= 1) {
+        paginationControls.innerHTML = '';
+        return;
+    }
+    
+    let paginationHTML = '<div class="pagination">';
+    
+    if (currentPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage - 1})">‹ Anterior</button>`;
+    }
+    
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+    
+    if (startPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(1)">1</button>`;
+        if (startPage > 2) {
+            paginationHTML += '<span class="pagination-ellipsis">...</span>';
+        }
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        const activeClass = i === currentPage ? ' active' : '';
+        paginationHTML += `<button class="pagination-btn${activeClass}" onclick="changePage(${i})">${i}</button>`;
+    }
+    
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            paginationHTML += '<span class="pagination-ellipsis">...</span>';
+        }
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+    }
+    
+    if (currentPage < totalPages) {
+        paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage + 1})">Próxima ›</button>`;
+    }
+    
+    paginationHTML += '</div>';
+    
+    const startItem = (currentPage - 1) * usersPerPage + 1;
+    const endItem = Math.min(currentPage * usersPerPage, totalUsers);
+    
+    paginationHTML += `<div class="pagination-info">Mostrando ${startItem}-${endItem} de ${totalUsers} usuários</div>`;
+    
+    paginationControls.innerHTML = paginationHTML;
+};
+
+const changePage = (page: number) => {
+    currentPage = page;
+    displayUsersPage();
+    createPaginationControls();
 };
 
 const handleCreateUser = async () => {
@@ -474,6 +560,7 @@ const clearForm = () => {
 
 const openAllUsersModal = () => {
     if (allUsersModal) {
+        currentPage = 1; 
         allUsersModal.style.display = 'block';
         fetchAllUsers();
     }
@@ -572,3 +659,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
 (window as any).openEditModal = openEditModal;
 (window as any).confirmDeleteUser = confirmDeleteUser;
+(window as any).changePage = changePage;
