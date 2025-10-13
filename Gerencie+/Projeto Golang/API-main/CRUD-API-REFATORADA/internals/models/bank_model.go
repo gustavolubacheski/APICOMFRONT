@@ -1,8 +1,8 @@
 package models
 
 type Bank struct {
-	Code string
-	Nome string
+	Code string `json:"code"`
+	Nome string `json:"name"`
 }
 
 func GetBrazilianBanks() []Bank {

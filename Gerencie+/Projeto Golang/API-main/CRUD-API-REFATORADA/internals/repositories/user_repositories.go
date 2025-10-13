@@ -8,6 +8,10 @@ import (
 
 const (
 	selectAllUsersQuery = "SELECT * FROM users"
+	selectUserQuery     = "SELECT * FROM users WHERE cpf_cnpj = ?"
+	updateUserQuery     = "UPDATE users SET nome = ?, email = ?, agencia = ?, conta = ?, banco = ?, pix = ? WHERE cpf_cnpj = ?"
+	deleteUserQuery     = "DELETE FROM users WHERE cpf_cnpj = ?"
+	createUserQuery     = "INSERT INTO users (nome, email, cpf_cnpj, agencia, conta, banco, pix) VALUES (?, ?, ?, ?, ?, ?, ?)"
 )
 
 type UserRepository struct {
@@ -16,6 +20,11 @@ type UserRepository struct {
 
 func NewUserRepository(db *sql.DB) *UserRepository {
 	return &UserRepository{db: db}
+}
+
+func (r *UserRepository) CreateUser(user models.User) error {
+	_, err := r.db.Exec(createUserQuery, user.Nome, user.Email, user.CPF_CNPJ, user.ContaBancaria.Agencia, user.ContaBancaria.Conta, user.ContaBancaria.Banco, user.ContaBancaria.Pix)
+	return err
 }
 
 func (r *UserRepository) GetAllUsers() ([]models.User, error) {
@@ -37,4 +46,26 @@ func (r *UserRepository) GetAllUsers() ([]models.User, error) {
 		return nil, err
 	}
 	return users, nil
+}
+
+func (r *UserRepository) GetUser(cpfCnpj string) (*models.User, error) {
+	row := r.db.QueryRow(selectUserQuery, cpfCnpj)
+	var user models.User
+	if err := row.Scan(&user.Id, &user.Nome, &user.Email, &user.CPF_CNPJ, &user.ContaBancaria.Agencia, &user.ContaBancaria.Conta, &user.ContaBancaria.Banco, &user.ContaBancaria.Pix, &user.CreatedAt); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil // No user found with the given CPF/CNPJ
+		}
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *UserRepository) UpdateUser(cpfCnpj string, user models.User) error {
+	_, err := r.db.Exec(updateUserQuery, user.Nome, user.Email, user.ContaBancaria.Agencia, user.ContaBancaria.Conta, user.ContaBancaria.Banco, user.ContaBancaria.Pix, cpfCnpj)
+	return err
+}
+
+func (r *UserRepository) DeleteUser(cpfCnpj string) error {
+	_, err := r.db.Exec(deleteUserQuery, cpfCnpj)
+	return err
 }
