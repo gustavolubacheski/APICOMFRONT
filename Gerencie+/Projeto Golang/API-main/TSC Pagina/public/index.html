@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD de Usuários</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+ 
+<body>
+    <div class="container">
+        <div class="column">
+            <h2>Painel de Administrador</h2>
+            <form id="user-form">
+                <input type="text" id="nome" placeholder="Nome" required>
+                <input type="text" id="cpf_cnpj" placeholder="CPF/CNPJ" required>
+                <input type="email" id="email" placeholder="E-mail" required>
+                <input type="text" id="agencia" placeholder="Agência (4 dígitos)" maxlength="4" pattern="\d{4}">
+                <input type="text" id="conta" placeholder="Conta (11 dígitos)" maxlength="11" pattern="\d{11}">
+                <select id="banco" required>
+                    <option value="">Selecione um banco</option>
+                </select>
+                <input type="text" id="pix" placeholder="Chave PIX">
+                
+                <div id="validation-errors" class="validation-errors" style="display: none;">
+                    <h4>Erros de Validação:</h4>
+                    <ul id="error-list"></ul>
+                </div>
+                
+                <button type="submit" id="submit-btn">Criar Usuário</button>
+                <button type="button" id="clear-btn">Limpar</button>
+            </form>
+            <div id="result-display">Aguardando ação...</div>
+            <div class="button-container">
+                <button id="view-all-users-btn">Ver Todos os Usuários</button>
+            </div>
+
+            <div class="search-section">
+                <h2 class="section-title" id="searchtext">Buscar</h2>
+                <input type="text" id="search-cpf-input" placeholder="Digite o CPF">
+                <button id="search-btn">
+                    <img src="../public/search.svg" alt="Buscar" style="width: 16px; height: 16px; margin-right: 5px;">
+                    Buscar
+                </button>
+            </div>
+        </div>
+
+    <div id="all-user-results-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Todos os Usuários</h2>
+                <span class="close" id="close-all-users">&times;</span>
+            </div>
+            <div class="modal-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>CPF/CNPJ</th>
+                            <th>Email</th>
+                            <th>Agência</th>
+                            <th>Conta</th>
+                            <th>Banco</th>
+                            <th>PIX</th>
+                            <th>Criado em</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-users-table-body">
+                    </tbody>
+                </table>
+                <div id="pagination-controls" class="pagination-controls"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Usuário</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="edit-user-form">
+                    <input type="hidden" id="edit-cpf-cnpj">
+                    <input type="text" id="edit-nome" placeholder="Nome" required>
+                    <input type="email" id="edit-email" placeholder="E-mail" required>
+                    
+                    <div class="validation-info">
+                        <h3>Informações da Conta Bancária</h3>
+                        <p><strong>Agência:</strong> 4 dígitos (ex: 1234)</p>
+                        <p><strong>Conta:</strong> 11 dígitos (ex: 12345678901)</p>
+                        <p><strong>Banco:</strong> Selecione da lista abaixo</p>
+                    </div>
+                    
+                    <input type="text" id="edit-agencia" placeholder="Agência (4 dígitos)" maxlength="4" pattern="\d{4}">
+                    <input type="text" id="edit-conta" placeholder="Conta (11 dígitos)" maxlength="11" pattern="\d{11}">
+                    <select id="edit-banco" required>
+                        <option value="">Selecione um banco</option>
+                        <option value="001">001 - Banco do Brasil S.A.</option>
+                        <option value="003">003 - Banco da Amazônia S.A.</option>
+                        <option value="004">004 - Banco do Nordeste do Brasil S.A.</option>
+                        <option value="007">007 - Banco Nacional de Desenvolvimento Econômico e Social BNDES</option>
+                        <option value="033">033 - Banco Santander (Brasil) S.A.</option>
+                        <option value="036">036 - Banco Bradesco BBI S.A.</option>
+                        <option value="077">077 - Banco Inter S.A.</option>
+                        <option value="104">104 - Caixa Econômica Federal</option>
+                        <option value="212">212 - Banco Original S.A.</option>
+                        <option value="237">237 - Banco Bradesco S.A.</option>
+                        <option value="260">260 - Nu Pagamentos S.A.</option>
+                        <option value="290">290 - Pagseguro Internet S.A.</option>
+                        <option value="323">323 - Mercado Pago - conta do Mercado Livre</option>
+                        <option value="341">341 - Itaú Unibanco S.A.</option>
+                        <option value="389">389 - Banco Mercantil do Brasil S.A.</option>
+                        <option value="422">422 - Banco Safra S.A.</option>
+                        <option value="623">623 - Banco Pan S.A.</option>
+                        <option value="633">633 - Banco Rendimento S.A.</option>
+                        <option value="634">634 - Banco Triângulo S.A.</option>
+                        <option value="637">637 - Banco Sofisa S.A.</option>
+                        <option value="643">643 - Banco Pine S.A.</option>
+                        <option value="652">652 - Itaú Unibanco Holding S.A.</option>
+                        <option value="653">653 - Banco Indusval S.A.</option>
+                        <option value="655">655 - Banco Votorantim S.A.</option>
+                        <option value="707">707 - Banco Daycoval S.A.</option>
+                        <option value="712">712 - Banco Ourinvest S.A.</option>
+                        <option value="739">739 - Banco Cetelem S.A.</option>
+                        <option value="741">741 - Banco Ribeirão Preto S.A.</option>
+                        <option value="743">743 - Banco Semear S.A.</option>
+                        <option value="745">745 - Banco Citibank S.A.</option>
+                        <option value="748">748 - Banco Cooperativo Sicredi S.A.</option>
+                        <option value="752">752 - Banco BNP Paribas Brasil S.A.</option>
+                        <option value="756">756 - Banco Cooperativo do Brasil S.A. - BANCOOB</option>
+                    </select>
+                    <input type="text" id="edit-pix" placeholder="Chave PIX">
+                    
+                    <div id="edit-validation-errors" class="validation-errors" style="display: none;">
+                        <h4>Erros de Validação:</h4>
+                        <ul id="edit-error-list"></ul>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-primary">Salvar Alterações</button>
+                        <button type="button" class="btn-secondary" id="cancel-edit-btn">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="search-results-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Resultado da Busca</h2>
+                <span class="close" id="close-search-results">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="search-result-content">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/index.js"></script>
+</body>
+ 
+</html>

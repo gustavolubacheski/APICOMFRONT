@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8080';
+﻿const API_BASE_URL = 'http://localhost:8080';
 
 const searchInput = document.getElementById('search-cpf-input') as HTMLInputElement;
 const searchButton = document.getElementById('search-btn') as HTMLButtonElement;
@@ -205,7 +205,7 @@ const findUserByCpf = async () => {
     searchButton.innerHTML = 'Buscando...';
     
     try {
-        const response = await fetch(`${API_BASE_URL}/users/${cpf}`);
+        const response = await fetch(`${API_BASE_URL}/user/${cpf}`);
         if (!response.ok) {
             const errorResult = await response.json();
             throw new Error(errorResult.Error || errorResult.error || 'Usuário não encontrado.');
@@ -530,7 +530,7 @@ const handleUpdateUser = async () => {
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}/users/${cpf}`, {
+        const response = await fetch(`${API_BASE_URL}/user/${cpf}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(updateData),
@@ -580,7 +580,7 @@ const openEditModal = (cpf: string) => {
     const cpfToSearch = cpf || searchInput.value;
     if (!cpfToSearch) return;
     
-    fetch(`${API_BASE_URL}/users/${cpfToSearch}`)
+    fetch(`${API_BASE_URL}/user/${cpfToSearch}`)
         .then(response => response.json())
         .then((user: User) => {
             editCpfCnpjInput.value = user.cpf_cnpj;

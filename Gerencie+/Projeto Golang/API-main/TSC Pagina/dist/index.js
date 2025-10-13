@@ -32,9 +32,7 @@ const validationErrors = document.getElementById('validation-errors');
 const errorList = document.getElementById('error-list');
 const editValidationErrors = document.getElementById('edit-validation-errors');
 const editErrorList = document.getElementById('edit-error-list');
-// Pagination elements
 const paginationControls = document.getElementById('pagination-controls');
-// Pagination state
 let currentPage = 1;
 const usersPerPage = 10;
 let totalUsers = 0;
@@ -127,13 +125,13 @@ const displayValidationErrors = (errors, isEdit = false) => {
 };
 const validateForm = (isEdit = false) => {
     const errors = [];
-    const nome = isEdit ? editNomeInput === null || editNomeInput === void 0 ? void 0 : editNomeInput.value : nomeInput === null || nomeInput === void 0 ? void 0 : nomeInput.value;
-    const cpfCnpj = isEdit ? editCpfCnpjInput === null || editCpfCnpjInput === void 0 ? void 0 : editCpfCnpjInput.value : cpfCnpjInput === null || cpfCnpjInput === void 0 ? void 0 : cpfCnpjInput.value;
-    const email = isEdit ? editEmailInput === null || editEmailInput === void 0 ? void 0 : editEmailInput.value : emailInput === null || emailInput === void 0 ? void 0 : emailInput.value;
-    const agencia = isEdit ? editAgenciaInput === null || editAgenciaInput === void 0 ? void 0 : editAgenciaInput.value : agenciaInput === null || agenciaInput === void 0 ? void 0 : agenciaInput.value;
-    const conta = isEdit ? editContaInput === null || editContaInput === void 0 ? void 0 : editContaInput.value : contaInput === null || contaInput === void 0 ? void 0 : contaInput.value;
-    const banco = isEdit ? editBancoInput === null || editBancoInput === void 0 ? void 0 : editBancoInput.value : bancoInput === null || bancoInput === void 0 ? void 0 : bancoInput.value;
-    const pix = isEdit ? editPixInput === null || editPixInput === void 0 ? void 0 : editPixInput.value : pixInput === null || pixInput === void 0 ? void 0 : pixInput.value;
+    const nome = isEdit ? editNomeInput?.value : nomeInput?.value;
+    const cpfCnpj = isEdit ? editCpfCnpjInput?.value : cpfCnpjInput?.value;
+    const email = isEdit ? editEmailInput?.value : emailInput?.value;
+    const agencia = isEdit ? editAgenciaInput?.value : agenciaInput?.value;
+    const conta = isEdit ? editContaInput?.value : contaInput?.value;
+    const banco = isEdit ? editBancoInput?.value : bancoInput?.value;
+    const pix = isEdit ? editPixInput?.value : pixInput?.value;
     if (!nome || nome.trim().length < 2) {
         errors.push('Nome é obrigatório e deve ter pelo menos 2 caracteres');
     }
@@ -169,7 +167,7 @@ const findUserByCpf = async () => {
     searchButton.disabled = true;
     searchButton.innerHTML = 'Buscando...';
     try {
-        const response = await fetch(`${API_BASE_URL}/users/${cpf}`);
+        const response = await fetch(`${API_BASE_URL}/user/${cpf}`);
         if (!response.ok) {
             const errorResult = await response.json();
             throw new Error(errorResult.Error || errorResult.error || 'Usuário não encontrado.');
@@ -368,11 +366,9 @@ const createPaginationControls = () => {
         return;
     }
     let paginationHTML = '<div class="pagination">';
-    // Previous button
     if (currentPage > 1) {
         paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage - 1})">‹ Anterior</button>`;
     }
-    // Page numbers
     const startPage = Math.max(1, currentPage - 2);
     const endPage = Math.min(totalPages, currentPage + 2);
     if (startPage > 1) {
@@ -391,12 +387,10 @@ const createPaginationControls = () => {
         }
         paginationHTML += `<button class="pagination-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
     }
-    // Next button
     if (currentPage < totalPages) {
         paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage + 1})">Próxima ›</button>`;
     }
     paginationHTML += '</div>';
-    // Add pagination info
     const startItem = (currentPage - 1) * usersPerPage + 1;
     const endItem = Math.min(currentPage * usersPerPage, totalUsers);
     paginationHTML += `<div class="pagination-info">Mostrando ${startItem}-${endItem} de ${totalUsers} usuários</div>`;
@@ -467,7 +461,7 @@ const handleUpdateUser = async () => {
         },
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/users/${cpf}`, {
+        const response = await fetch(`${API_BASE_URL}/user/${cpf}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(updateData),
@@ -496,7 +490,7 @@ const clearForm = () => {
 };
 const openAllUsersModal = () => {
     if (allUsersModal) {
-        currentPage = 1; // Reset to first page when opening modal
+        currentPage = 1;
         allUsersModal.style.display = 'block';
         fetchAllUsers();
     }
@@ -513,7 +507,7 @@ const openEditModal = (cpf) => {
     const cpfToSearch = cpf || searchInput.value;
     if (!cpfToSearch)
         return;
-    fetch(`${API_BASE_URL}/users/${cpfToSearch}`)
+    fetch(`${API_BASE_URL}/user/${cpfToSearch}`)
         .then(response => response.json())
         .then((user) => {
         editCpfCnpjInput.value = user.cpf_cnpj;
@@ -584,4 +578,3 @@ document.addEventListener('DOMContentLoaded', () => {
 window.openEditModal = openEditModal;
 window.confirmDeleteUser = confirmDeleteUser;
 window.changePage = changePage;
-//# sourceMappingURL=index.js.map
