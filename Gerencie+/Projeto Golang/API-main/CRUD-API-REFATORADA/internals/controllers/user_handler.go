@@ -24,7 +24,6 @@ func NewUserHandler(service *services.UserService) *UserHandler {
 func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 	users, err := h.service.GetAllUsers()
 	if err != nil {
-		// Log the actual error for debugging
 		log.Printf("Error retrieving users: %v", err)
 		http.Error(w, "Failed to retrieve users: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -35,11 +34,9 @@ func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
-	// Get CPF/CNPJ from URL path parameter
 	cpfCnpj := r.PathValue("cpf_cnpj")
 
 	if cpfCnpj == "" {
-		// Fallback to query parameter for backwards compatibility
 		cpfCnpjs, exists := r.URL.Query()["cpf_cnpj"]
 		if !exists || len(cpfCnpjs) == 0 {
 			w.Header().Set("Content-Type", "application/json")
@@ -91,11 +88,9 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
-	// Get CPF/CNPJ from URL path parameter
 	cpfCnpj := r.PathValue("cpf_cnpj")
 
 	if cpfCnpj == "" {
-		// Fallback to query parameter for backwards compatibility
 		cpfCnpjs, exists := r.URL.Query()["cpf_cnpj"]
 		if !exists || len(cpfCnpjs) == 0 {
 			w.Header().Set("Content-Type", "application/json")
@@ -128,11 +123,9 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
-	// Get CPF/CNPJ from URL path parameter
 	cpfCnpj := r.PathValue("cpf_cnpj")
 
 	if cpfCnpj == "" {
-		// Fallback to query parameter for backwards compatibility
 		cpfCnpjs, exists := r.URL.Query()["cpf_cnpj"]
 		if !exists || len(cpfCnpjs) == 0 {
 			w.Header().Set("Content-Type", "application/json")

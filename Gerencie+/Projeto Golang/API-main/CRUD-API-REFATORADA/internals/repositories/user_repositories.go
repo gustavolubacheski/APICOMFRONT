@@ -53,7 +53,7 @@ func (r *UserRepository) GetUser(cpfCnpj string) (*models.User, error) {
 	var user models.User
 	if err := row.Scan(&user.Id, &user.Nome, &user.Email, &user.CPF_CNPJ, &user.ContaBancaria.Agencia, &user.ContaBancaria.Conta, &user.ContaBancaria.Banco, &user.ContaBancaria.Pix, &user.CreatedAt); err != nil {
 		if err == sql.ErrNoRows {
-			return nil, nil // No user found with the given CPF/CNPJ
+			return nil, nil
 		}
 		return nil, err
 	}

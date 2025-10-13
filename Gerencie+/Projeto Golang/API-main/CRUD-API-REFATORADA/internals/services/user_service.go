@@ -22,7 +22,6 @@ func (s *UserService) GetAllUsers() ([]models.User, error) {
 }
 
 func (s *UserService) GetUser(cpfCnpj string) (*models.User, error) {
-	// Validate CPF/CNPJ
 	if err := s.validateCPFCNPJ(cpfCnpj); err != nil {
 		return nil, err
 	}
@@ -31,7 +30,6 @@ func (s *UserService) GetUser(cpfCnpj string) (*models.User, error) {
 }
 
 func (s *UserService) CreateUser(user models.User) error {
-	// Validate user fields
 	if err := s.validateUser(user); err != nil {
 		return err
 	}
@@ -117,7 +115,6 @@ func (s *UserService) UpdateUser(cpfCnpj string, user models.User) error {
 		return err
 	}
 
-	// Validate user fields
 	if err := s.validateUser(user); err != nil {
 		return err
 	}
