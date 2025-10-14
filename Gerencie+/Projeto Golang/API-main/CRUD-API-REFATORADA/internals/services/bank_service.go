@@ -14,5 +14,9 @@ func NewBankService(repo *repositories.BankRepository) *BankService {
 }
 
 func (s *BankService) GetAllBanks() ([]models.Bank, error) {
-	return s.repo.GetAllBanks()
+	banks, err := s.repo.GetAllBanks()
+	if err != nil {
+		return nil, err
+	}
+	return banks, nil
 }

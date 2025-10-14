@@ -47,7 +47,7 @@ func main() {
 	defer db.Close()
 
 	userRepo := repositories.NewUserRepository(db)
-	userService := services.NewUserService(*userRepo)
+	userService := services.NewUserService(userRepo)
 	userHandler := controllers.NewUserHandler(userService)
 
 	bankRepo := repositories.NewBankRepository()
@@ -55,15 +55,7 @@ func main() {
 	bankHandler := controllers.NewBankHandler(bankService)
 
 	router := http.NewServeMux()
-	router.HandleFunc("GET /users", userHandler.GetUsers)
-	router.HandleFunc("GET /user/{cpf_cnpj}", userHandler.GetUser)
-	router.HandleFunc("GET /user", userHandler.GetUser)
-	router.HandleFunc("POST /users", userHandler.CreateUser)
-	router.HandleFunc("PUT /user/{cpf_cnpj}", userHandler.UpdateUser)
-	router.HandleFunc("PUT /user", userHandler.UpdateUser)
-	router.HandleFunc("DELETE /users/{cpf_cnpj}", userHandler.DeleteUser)
-	router.HandleFunc("DELETE /user/{cpf_cnpj}", userHandler.DeleteUser)
-	router.HandleFunc("DELETE /user", userHandler.DeleteUser)
+	userHandler.Routes(router)
 
 	router.HandleFunc("GET /banks", bankHandler.GetBanks)
 

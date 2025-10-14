@@ -9,16 +9,24 @@ import (
 	"github.com/gustavolubacheski/API/CRUD-API-REFATORADA/internals/services"
 )
 
-type UserController interface {
-	ShowUsers() ([]models.User, error)
-}
-
 type UserHandler struct {
-	service *services.UserService
+	service services.UserService
 }
 
-func NewUserHandler(service *services.UserService) *UserHandler {
+func NewUserHandler(service services.UserService) *UserHandler {
 	return &UserHandler{service: service}
+}
+
+func (h *UserHandler) Routes(router *http.ServeMux) {
+	router.HandleFunc("GET /users", h.GetUsers)
+	router.HandleFunc("GET /user/{cpf_cnpj}", h.GetUser)
+	router.HandleFunc("GET /user", h.GetUser)
+	router.HandleFunc("POST /users", h.CreateUser)
+	router.HandleFunc("PUT /user/{cpf_cnpj}", h.UpdateUser)
+	router.HandleFunc("PUT /user", h.UpdateUser)
+	router.HandleFunc("DELETE /users/{cpf_cnpj}", h.DeleteUser)
+	router.HandleFunc("DELETE /user/{cpf_cnpj}", h.DeleteUser)
+	router.HandleFunc("DELETE /user", h.DeleteUser)
 }
 
 func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {

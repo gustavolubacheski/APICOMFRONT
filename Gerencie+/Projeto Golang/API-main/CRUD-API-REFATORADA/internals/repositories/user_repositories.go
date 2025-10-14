@@ -14,20 +14,28 @@ const (
 	createUserQuery     = "INSERT INTO users (nome, email, cpf_cnpj, agencia, conta, banco, pix) VALUES (?, ?, ?, ?, ?, ?, ?)"
 )
 
-type UserRepository struct {
+type UserRepository interface {
+	CreateUser(user models.User) error
+	GetAllUsers() ([]models.User, error)
+	GetUser(cpfCnpj string) (*models.User, error)
+	UpdateUser(cpfCnpj string, user models.User) error
+	DeleteUser(cpfCnpj string) error
+}
+
+type userRepository struct {
 	db *sql.DB
 }
 
-func NewUserRepository(db *sql.DB) *UserRepository {
-	return &UserRepository{db: db}
+func NewUserRepository(db *sql.DB) UserRepository {
+	return &userRepository{db: db}
 }
 
-func (r *UserRepository) CreateUser(user models.User) error {
+func (r *userRepository) CreateUser(user models.User) error {
 	_, err := r.db.Exec(createUserQuery, user.Nome, user.Email, user.CPF_CNPJ, user.ContaBancaria.Agencia, user.ContaBancaria.Conta, user.ContaBancaria.Banco, user.ContaBancaria.Pix)
 	return err
 }
 
-func (r *UserRepository) GetAllUsers() ([]models.User, error) {
+func (r *userRepository) GetAllUsers() ([]models.User, error) {
 	rows, err := r.db.Query(selectAllUsersQuery)
 	if err != nil {
 		return nil, err
@@ -48,7 +56,7 @@ func (r *UserRepository) GetAllUsers() ([]models.User, error) {
 	return users, nil
 }
 
-func (r *UserRepository) GetUser(cpfCnpj string) (*models.User, error) {
+func (r *userRepository) GetUser(cpfCnpj string) (*models.User, error) {
 	row := r.db.QueryRow(selectUserQuery, cpfCnpj)
 	var user models.User
 	if err := row.Scan(&user.Id, &user.Nome, &user.Email, &user.CPF_CNPJ, &user.ContaBancaria.Agencia, &user.ContaBancaria.Conta, &user.ContaBancaria.Banco, &user.ContaBancaria.Pix, &user.CreatedAt); err != nil {
@@ -60,12 +68,12 @@ func (r *UserRepository) GetUser(cpfCnpj string) (*models.User, error) {
 	return &user, nil
 }
 
-func (r *UserRepository) UpdateUser(cpfCnpj string, user models.User) error {
+func (r *userRepository) UpdateUser(cpfCnpj string, user models.User) error {
 	_, err := r.db.Exec(updateUserQuery, user.Nome, user.Email, user.ContaBancaria.Agencia, user.ContaBancaria.Conta, user.ContaBancaria.Banco, user.ContaBancaria.Pix, cpfCnpj)
 	return err
 }
 
-func (r *UserRepository) DeleteUser(cpfCnpj string) error {
+func (r *userRepository) DeleteUser(cpfCnpj string) error {
 	_, err := r.db.Exec(deleteUserQuery, cpfCnpj)
 	return err
 }
