@@ -1,0 +1,1 @@
+CREATE INDEX idx_cpf_cnpj ON users (cpf_cnpj);

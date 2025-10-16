@@ -25,7 +25,6 @@ type ContaBancaria struct {
 
 func NewUser(u User) (bool, error) {
 	con := Connect()
-	defer con.Close()
 
 	if !utils.AllValidationsPass(u.CPF_CNPJ, u.Email, u.ContaBancaria.Agencia, u.ContaBancaria.Conta, u.ContaBancaria.Banco, u.ContaBancaria.Pix) {
 		return false, fmt.Errorf("validation failed")
@@ -50,13 +49,12 @@ func NewUser(u User) (bool, error) {
 
 func GetUsers() ([]User, error) {
 	con := Connect()
-	sql := "SELECT * FROM users"
+	sql := "SELECT id, nome, email, cpf_cnpj, agencia, conta, banco, pix, created_at FROM users"
 	rows, err := con.Query(sql)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	defer con.Close()
 
 	var users []User
 	for rows.Next() {
@@ -73,8 +71,7 @@ func GetUsers() ([]User, error) {
 
 func GetUserByCPF(cpf string) (*User, error) {
 	con := Connect()
-	defer con.Close()
-	sql := "SELECT * FROM users WHERE cpf_cnpj = ?"
+	sql := "SELECT id, nome, email, cpf_cnpj, agencia, conta, banco, pix, created_at FROM users WHERE cpf_cnpj = ?"
 	row := con.QueryRow(sql, cpf)
 	var user User
 	err := row.Scan(&user.Id, &user.Nome, &user.Email, &user.CPF_CNPJ, &user.ContaBancaria.Agencia, &user.ContaBancaria.Conta, &user.ContaBancaria.Banco, &user.ContaBancaria.Pix, &user.CreatedAt)
@@ -86,7 +83,6 @@ func GetUserByCPF(cpf string) (*User, error) {
 
 func DeleteUserByCPF(cpf string) (int64, error) {
 	con := Connect()
-	defer con.Close()
 	sql := "DELETE FROM users WHERE cpf_cnpj = ?"
 	rs, err := con.Exec(sql, cpf)
 	if err != nil {
@@ -97,7 +93,6 @@ func DeleteUserByCPF(cpf string) (int64, error) {
 
 func UpdateUser(user User) (int64, error) {
 	con := Connect()
-	defer con.Close()
 	sqlStatement := "UPDATE users SET nome = ?, email = ?, agencia = ?, conta = ?, banco = ?, pix = ? WHERE cpf_cnpj = ?"
 
 	if !utils.AllValidationsPass(user.CPF_CNPJ, user.Email, user.ContaBancaria.Agencia, user.ContaBancaria.Conta, user.ContaBancaria.Banco, user.ContaBancaria.Pix) {

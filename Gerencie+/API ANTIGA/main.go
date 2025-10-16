@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/gustavolubacheski/API/CRUD-API/models"
 	"github.com/gustavolubacheski/API/CRUD-API/routes"
 )
 
@@ -25,6 +26,8 @@ func enableCORS(next http.Handler) http.Handler {
 
 func main() {
 	fmt.Println("Listening on port 8080")
+
+	models.InitDB()
 
 	r := routes.NewRouter()
 
